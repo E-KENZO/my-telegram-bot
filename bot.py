@@ -49,3 +49,31 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
+from telegram import Update, MessageEntity, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ContextTypes
+
+CUSTOM_EMOJI_ID = "6257891341682872837"  # ដាក់ custom_emoji_id របស់អ្នក
+
+def build_custom_emoji_text(prefix: str, emoji_char: str = "⚡"):
+    # បង្កើត offset និង length តាម UTF-16 code units សម្រាប់ Telegram entities
+    offset = len(prefix.encode("utf-16-le")) // 2
+    length = len(emoji_char.encode("utf-16-le")) // 2
+    entity = MessageEntity(
+        type=MessageEntity.CUSTOM_EMOJI,
+        offset=offset,
+        length=length,
+        custom_emoji_id=CUSTOM_EMOJI_ID,
+    )
+    return f"{prefix}{emoji_char}", [entity]
+
+async def send_sample_with_emoji(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text, entities = build_custom_emoji_text("បានជ្រើសរើសម៉ឺនុយ ")
+    keyboard = InlineKeyboardMarkup([
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_home")]
+    ])
+    await update.message.reply_text(
+        text=text,
+        entities=entities,
+        reply_markup=keyboard,
+    )

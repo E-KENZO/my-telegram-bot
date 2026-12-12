@@ -23,6 +23,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "9100514946:AAEJOaBeg9GjnRWkxTZ3eQblT_TX
 ANIMATED_STICKER_ID = "581415386203"
 CUSTOM_EMOJI_ID = "6257891341682872837"
 
+
 # MAIN MENU
 MAIN_MENU = ReplyKeyboardMarkup(
     [
@@ -44,6 +45,58 @@ def shop_menu():
             )
         ]
     ])
+
+
+# INFORMATION MENU
+def info_inline_menu():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("ℹ️ ព័ត៌មាន ១", callback_data="info_1")],
+        [InlineKeyboardButton("ℹ️ ព័ត៌មាន ២", callback_data="info_2")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_menu")],
+    ])
+
+
+# CUSTOM EMOJI
+def build_custom_emoji_text(prefix, emoji_char="⚡"):
+    offset = len(prefix.encode("utf-16-le")) // 2
+    length = len(emoji_char.encode("utf-16-le")) // 2
+
+    entity = MessageEntity(
+        type=MessageEntity.CUSTOM_EMOJI,
+        offset=offset,
+        length=length,
+        custom_emoji_id=CUSTOM_EMOJI_ID,
+    )
+
+    return f"{prefix}{emoji_char}", [entity]
+
+
+# HEALTH SERVER
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+
+
+def run_health_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    server.serve_forever()
+
+
+# START
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text, entities = build_custom_emoji_text(
+        "សួស្តី! សូមស្វាគមន៍មកកាន់ហាង Robux Send "
+    )
+
+    await update.message.reply_text(
+        text=text,
+        entities=entities,
+        reply_markup=MAIN_MENU,
+    )
+
 
 # ROBUX SHOP
 async def show_shop(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -77,96 +130,117 @@ async def show_shop(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-
-def build_custom_emoji_text(prefix: str, emoji_char: str = "⚡"):
-    offset = len(prefix.encode("utf-16-le")) // 2
-    length = len(emoji_char.encode("utf-16-le")) // 2
-
-    entity = MessageEntity(
-        type=MessageEntity.CUSTOM_EMOJI,
-        offset=offset,
-        length=length,
-        custom_emoji_id=CUSTOM_EMOJI_ID,
+# STICKER
+async def send_animated_sticker(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    await update.message.reply_sticker(
+        sticker=ANIMATED_STICKER_ID
     )
 
-    return f"{prefix}{emoji_char}", [entity]
 
+# CUSTOM EMOJI
+async def send_custom_emoji(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    text = (
+        f'នេះជា custom emoji: '
+        f'<tg-emoji emoji-id="{CUSTOM_EMOJI_ID}">🎉</tg-emoji>'
+    )
 
-class HealthHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"OK")
-
-    def do_HEAD(self):
-        self.send_response(200)
-        self.end_headers()
-
-
-def run_health_server():
-    port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), HealthHandler)
-    server.serve_forever()
-
-
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    text, entities = build_custom_emoji_text("សួស្តី! សូមជ្រើសរើសម៉ឺនុយខាងក្រោម ")
     await update.message.reply_text(
-        text=text,
-        entities=entities,
-        reply_markup=MAIN_MENU,
+        text,
+        parse_mode=ParseMode.HTML
     )
 
 
-async def send_animated_sticker(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.message.reply_sticker(sticker=ANIMATED_STICKER_ID)
+# MENU TEXT HANDLER
+async def handle_menu_text(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
 
-
-async def send_custom_emoji(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    text = f'នេះជា custom emoji: <tg-emoji emoji-id="{CUSTOM_EMOJI_ID}">🎉</tg-emoji>'
-    await update.message.reply_text(text, parse_mode=ParseMode.HTML)
-
-
-async def handle_menu_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     msg = update.message.text
 
-    if msg == "សេវាហាង":
-        text, entities = build_custom_emoji_text("ជ្រើសរើសព័ត៌មានសេវា ")
-        await update.message.reply_text(
-            text=text,
-            entities=entities,
-            reply_markup=service_inline_menu(),
-        )
+    if msg == "🛒 ហាងទំនិញ":
+        await show_shop(update, context)
+
     elif msg == "របៀបប្រើ":
         await update.message.reply_text(
-            "📖 របៀបប្រើប្រាស់ Bot\n"
-            "ចុចប៊ូតុងម៉ឺនុយខាងក្រោម ឬវាយ /sticker និង /emoji ដើម្បីមើលឧទាហរណ៍។",
+            "📖 របៀបប្រើប្រាស់ Bot\n\n"
+            "1️⃣ ជ្រើសរើសហាងទំនិញ\n"
+            "2️⃣ ពិនិត្យមើលកញ្ចប់ Robux\n"
+            "3️⃣ សូមរង់ចាំការណែនាំបញ្ជាទិញ។",
             reply_markup=MAIN_MENU,
         )
+
+    elif msg == "ដាក់ប្រាក់":
+        await update.message.reply_text(
+            "💰 ផ្នែកដាក់ប្រាក់\n"
+            "សូមទាក់ទងជំនួយដើម្បីទទួលបានព័ត៌មាន។",
+            reply_markup=MAIN_MENU,
+        )
+
     elif msg == "ជំនួយ":
         await update.message.reply_text(
             "🛠️ ផ្នែកជំនួយ\n"
-            "នេះជាផ្នែកផ្តល់ព័ត៌មានណែនាំទូទៅ។",
+            "សូមទាក់ទងអ្នកគ្រប់គ្រងហាង ប្រសិនបើអ្នកត្រូវការជំនួយ។",
             reply_markup=MAIN_MENU,
         )
 
+    elif msg == "ប្រវត្តិទិញ":
+        await update.message.reply_text(
+            "📋 ប្រវត្តិទិញ\n"
+            "មិនទាន់មានប្រវត្តិបញ្ជាទិញទេ។",
+            reply_markup=MAIN_MENU,
+        )
 
-async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    elif msg == "ម៉ឺនុយព័ត៌មាន":
+        text, entities = build_custom_emoji_text(
+            "ជ្រើសរើសព័ត៌មានដែលអ្នកចង់មើល "
+        )
+
+        await update.message.reply_text(
+            text=text,
+            entities=entities,
+            reply_markup=info_inline_menu(),
+        )
+
+
+# CALLBACK HANDLER
+async def handle_callback(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+
     query = update.callback_query
     await query.answer()
 
-    if query.data == "srv_1":
+    if query.data == "info_1":
         await query.edit_message_text(
-            "អ្នកកំពុងមើល សេវាព័ត៌មាន ១។",
-            reply_markup=service_inline_menu(),
+            "អ្នកកំពុងមើល ព័ត៌មាន ១។",
+            reply_markup=info_inline_menu(),
         )
-    elif query.data == "srv_2":
+
+    elif query.data == "info_2":
         await query.edit_message_text(
-            "អ្នកកំពុងមើល សេវាព័ត៌មាន ២។",
-            reply_markup=service_inline_menu(),
+            "អ្នកកំពុងមើល ព័ត៌មាន ២។",
+            reply_markup=info_inline_menu(),
         )
+
+    elif query.data == "back_menu":
+        await query.edit_message_text(
+            "បានត្រឡប់ចេញពីបញ្ជីព័ត៌មាន។"
+        )
+
     elif query.data == "back_main":
-        await query.edit_message_text("🏠 បានត្រឡប់ទៅម៉ឺនុយមេ។")
+        await query.edit_message_text(
+            "🏠 បានត្រឡប់ទៅម៉ឺនុយមេ។"
+        )
+
+។")
 
 
 def main() -> None:

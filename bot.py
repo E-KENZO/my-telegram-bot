@@ -47,7 +47,7 @@ ROBUX_PACKAGES = [
 def robux_package_keyboard():
     # Telegram clients control button styling; the green square marks each row.
     rows = [
-        [InlineKeyboardButton(f"🟩 {name} — {price}", callback_data=f"pkg:{i}")]
+        [InlineKeyboardButton(f"®️ {name} — {price}", callback_data=f"pkg:{i}")]
         for i, (name, price) in enumerate(ROBUX_PACKAGES)
     ]
     rows.append([InlineKeyboardButton("⬅️ ត្រឡប់", callback_data="back_services")])
@@ -57,10 +57,10 @@ def robux_package_keyboard():
 
 def service_inline_menu():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🔥 Robux Send", callback_data="robux")],
-        [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ១", callback_data="srv_1")],
-        [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ២", callback_data="srv_2")],
-        [InlineKeyboardButton("⬅️ ត្រឡប់ម៉ឺនុយ", callback_data="back_main")],
+        [InlineKeyboardButton(" ⚡Robux Send", callback_data="robux")],
+        [InlineKeyboardButton("ℹ pay coffe", callback_data="srv_1")],
+        [InlineKeyboardButton("ℹ ឲ្យធីមញុម", callback_data="srv_2")],
+        [InlineKeyboardButton("⬅ ត្រឡប់ម៉ឺនុយ", callback_data="back_main")],
     ])
 
 

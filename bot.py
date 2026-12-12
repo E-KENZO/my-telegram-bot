@@ -23,23 +23,59 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "9100514946:AAEJOaBeg9GjnRWkxTZ3eQblT_TX
 ANIMATED_STICKER_ID = "581415386203"
 CUSTOM_EMOJI_ID = "6257891341682872837"
 
+# MAIN MENU
 MAIN_MENU = ReplyKeyboardMarkup(
     [
-        ["សេវាហាង", "របៀបប្រើ"],
-        ["ជំនួយ"],
+        ["របៀបប្រើ", "ដាក់ប្រាក់"],
+        ["🛒 ហាងទំនិញ"],
+        ["ជំនួយ", "ប្រវត្តិទិញ"],
     ],
     resize_keyboard=True,
 )
 
 
-def service_inline_menu() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
+# SHOP BACK BUTTON
+def shop_menu():
+    return InlineKeyboardMarkup([
         [
-            [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ១", callback_data="srv_1")],
-            [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ២", callback_data="srv_2")],
-            [InlineKeyboardButton("⬅️ ត្រឡប់ម៉ឺនុយ", callback_data="back_main")],
+            InlineKeyboardButton(
+                "⬅️ ត្រឡប់ម៉ឺនុយ",
+                callback_data="back_main"
+            )
         ]
+    ])
+
+# ROBUX SHOP
+async def show_shop(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    shop_text = (
+        "🛒 ROBUX SEND SHOP 🔥\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+
+        "🔥 Robux Send IN STOCK\n"
+        "➡️ Robux Send 💵\n"
+        "⏱️ ពេលវេលារំពឹងទុក 1-2 minutes ✔️\n\n"
+
+        "💎 ROBUX PACKAGES\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        "50 Robux     = $0.40 ✔️\n"
+        "100 Robux   = $0.80 ✔️\n"
+        "200 Robux   = $1.70 ✔️\n"
+        "300 Robux   = $2.60 ✔️\n"
+        "400 Robux   = $3.50 ✔️\n"
+        "500 Robux   = $4.40 ✔️\n"
+        "1000 Robux = $7.50 ✔️\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+
+        "✅ សូមពិនិត្យកញ្ចប់ Robux និងតម្លៃមុនពេលបញ្ជាទិញ។\n"
+        "📌 ការដឹកជញ្ជូនអាចប្រែប្រួលតាមស្ថានភាពប្រព័ន្ធ។"
     )
+
+    await update.message.reply_text(
+        shop_text,
+        reply_markup=shop_menu(),
+    )
+
 
 
 def build_custom_emoji_text(prefix: str, emoji_char: str = "⚡"):

@@ -33,15 +33,26 @@ MAIN_MENU = ReplyKeyboardMarkup(
     ], resize_keyboard=True,
 )
 
-ROBux_TEXT = (
-    "Robux send instock 🔥\n\n"
-    "➡️Robux Send 💵\n"
-    "Delivery: 1–2 minutes\n\n"
-    "50 Robux — $0.40\n100 Robux — $0.80\n200 Robux — $1.70\n"
-    "300 Robux — $2.60\n400 Robux — $3.50\n500 Robux — $4.40\n"
-    "1000 Robux — $7.50\n\n"
-    "Please contact support to order."
-)
+ROBUX_PACKAGES = [
+    ("50 Robux", "$0.40"),
+    ("100 Robux", "$0.80"),
+    ("200 Robux", "$1.70"),
+    ("300 Robux", "$2.60"),
+    ("400 Robux", "$3.50"),
+    ("500 Robux", "$4.40"),
+    ("1000 Robux", "$7.50"),
+]
+
+
+def robux_package_keyboard():
+    # Telegram clients control button styling; the green square marks each row.
+    rows = [
+        [InlineKeyboardButton(f"🟩 {name} — {price}", callback_data=f"pkg:{i}")]
+        for i, (name, price) in enumerate(ROBUX_PACKAGES)
+    ]
+    rows.append([InlineKeyboardButton("⬅️ ត្រឡប់", callback_data="back_services")])
+    return InlineKeyboardMarkup(rows)
+
 
 
 def service_inline_menu():
@@ -177,9 +188,21 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = query.data or ""
 
     if data == "robux":
-        await query.edit_message_text(ROBux_TEXT, reply_markup=InlineKeyboardMarkup([
-            [InlineKeyboardButton("⬅️ ត្រឡប់", callback_data="back_services")]
-        ]))
+        await query.edit_message_text(
+            "🔥 Robux Send — Instock\n"
+            "➡️ Robux Send 💵\n"
+            "🚚 Delivery: 1–2 minutes\n\n"
+            "សូមជ្រើសរើសកញ្ចប់ Robux៖",
+            reply_markup=robux_package_keyboard(),
+        )
+    elif data.startswith("pkg:"):
+        try:
+            index = int(data.split(":", 1)[1])
+            name, price = ROBUX_PACKAGES[index]
+        except (ValueError, IndexError):
+            await query.answer("កញ្ចប់មិនត្រឹមត្រូវទេ", show_alert=True)
+            return
+        await query.answer(f"បានជ្រើសរើស {name} — {price}", show_alert=True)
     elif data == "back_services":
         await query.edit_message_text("ជ្រើសរើសសេវាខាងក្រោម៖", reply_markup=service_inline_menu())
     elif data == "srv_1":

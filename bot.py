@@ -23,163 +23,23 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "9100514946:AAEJOaBeg9GjnRWkxTZ3eQblT_TX
 ANIMATED_STICKER_ID = "581415386203"
 CUSTOM_EMOJI_ID = "6257891341682872837"
 
-# SHOP BACK BUTTON
-
-def shop_menu():
-
-    return InlineKeyboardMarkup([
-
-        [
-
-            InlineKeyboardButton(
-
-                "⬅️ ត្រឡប់ម៉ឺនុយ",
-
-                callback_data="back_main"
-
-            )
-
-        ]
-
-    ])
-
-
-
-# INFORMATION MENU
-
-def info_inline_menu():
-
-    return InlineKeyboardMarkup([
-
-        [InlineKeyboardButton("ℹ️ ព័ត៌មាន ១", callback_data="info_1")],
-
-        [InlineKeyboardButton("ℹ️ ព័ត៌មាន ២", callback_data="info_2")],
-
-        [InlineKeyboardButton("⬅️ Back", callback_data="back_menu")],
-
-    ])
-
-
-
-# CUSTOM EMOJI
-
-def build_custom_emoji_text(prefix, emoji_char="⚡"):
-
-    offset = len(prefix.encode("utf-16-le")) // 2
-
-    length = len(emoji_char.encode("utf-16-le")) // 2
-
-
-    entity = MessageEntity(
-
-        type=MessageEntity.CUSTOM_EMOJI,
-
-        offset=offset,
-
-        length=length,
-
-        custom_emoji_id=CUSTOM_EMOJI_ID,
-
-    )
-
-
-    return f"{prefix}{emoji_char}", [entity]
-
-
-
-# HEALTH SERVER
-
-class HealthHandler(BaseHTTPRequestHandler):
-
-    def do_GET(self):
-
-        self.send_response(200)
-
-        self.end_headers()
-
-        self.wfile.write(b"OK")
-
-
-
-def run_health_server():
-
-    port = int(os.environ.get("PORT", 10000))
-
-    server = HTTPServer(("0.0.0.0", port), HealthHandler)
-
-    server.serve_forever()
-
-
-
-# START
-
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    text, entities = build_custom_emoji_text(
-
-        "សួស្តី! សូមស្វាគមន៍មកកាន់ហាង Robux Send "
-
-    )
-
-
-    await update.message.reply_text(
-
-        text=text,
-
-        entities=entities,
-
-        reply_markup=MAIN_MENU,
-
-    )
-
-
-
-# ROBUX SHOP
-
-async def show_shop(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-
-    shop_text = (
-
-        "🛒 ROBUX SEND SHOP 🔥\n"
-
-        "━━━━━━━━━━━━━━━━━━\n\n"
-
-
-        "🔥 Robux Send IN STOCK\n"
-
-        "➡️ Robux Send 💵\n"
-
-        "⏱️ ពេលវេលារំពឹងទុក 1-2 minutes ✔️\n\n"
-
-
-        "💎 ROBUX PACKAGES\n"
-
-        "━━━━━━━━━━━━━━━━━━\n"
-
-        "50 Robux     = $0.40 ✔️\n"
-
-        "100 Robux   = $0.80 ✔️\n"
-
-        "200 Robux   = $1.70 ✔️\n"
-
-        "300 Robux   = $2.60 ✔️\n"
-
-        "400 Robux   = $3.50 ✔️\n"
-
-        "500 Robux   = $4.40 ✔️\n"
-
-        "1000 Robux = $7.50 ✔️\n"
-
-        "━━━━━━━━━━━━━━━━━━\n\n"
-
-
-        "✅ សូមពិនិត្យកញ្ចប់ Robux និងតម្លៃមុនពេលបញ្ជាទិញ។\n"
-
-        "📌 ការដឹកជញ្ជូនអាចប្រែប្រួលតាមស្ថានភាពប្រព័ន្ធ។"
-
-    )
-
+MAIN_MENU = ReplyKeyboardMarkup(
+    [
+        ["សេវាហាង", "របៀបប្រើ"],
+        ["ជំនួយ"],
+    ],
+    resize_keyboard=True,
+)
+
+
+def service_inline_menu() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ១", callback_data="srv_1")],
+            [InlineKeyboardButton("ℹ️ សេវាព័ត៌មាន ២", callback_data="srv_2")],
+            [InlineKeyboardButton("⬅️ ត្រឡប់ម៉ឺនុយ", callback_data="back_main")],
+        ]
+    )
 
 
 def build_custom_emoji_text(prefix: str, emoji_char: str = "⚡"):
